@@ -1,0 +1,6 @@
+debian/.debhelper/
+debian/phosh-hwcomposer-session/
+debian/debhelper-build-stamp
+debian/files
+debian/*.substvars
+debian/*.log

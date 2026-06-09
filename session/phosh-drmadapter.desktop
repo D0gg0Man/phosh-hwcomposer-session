@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Phosh (drmadapter)
+Comment=Phosh via Mali HWC2 hwcomposer wlroots backend
+Exec=/usr/libexec/phrog-greetd-session-wrapper-drmadapter
+Type=Application
+X-DesktopNames=Phosh;GNOME;

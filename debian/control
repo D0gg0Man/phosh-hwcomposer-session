@@ -1,0 +1,20 @@
+Source: phosh-hwcomposer-session
+Section: misc
+Priority: optional
+Maintainer: D0gg0Man <dogman@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/D0gg0Man/phosh-hwcomposer-session
+Rules-Requires-Root: no
+
+Package: phosh-hwcomposer-session
+Architecture: arm64
+Depends: ${misc:Depends},
+         libseat-hwcomposer-shim,
+         drm-mali,
+         phoc,
+         phosh,
+         gnome-session
+Description: greetd session for phosh via Mali/HWC2 hwcomposer backend
+ Session wrapper, .desktop file and phosh systemd drop-in for running
+ phosh on FuriOS devices using the wlroots hwcomposer backend.

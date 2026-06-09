@@ -1,0 +1,52 @@
+#!/bin/bash
+# phrog-greetd-session-wrapper-drmadapter
+#
+# greetd session wrapper: runs phosh via the wlroots hwcomposer backend.
+#
+# Why phoc runs in the background:
+#   phoc -E uses g_idle_add() which the hwcomposer binder threads starve.
+#
+# Why -S is not used:
+#   Shell mode deadlocks -- shield blocks phosh rendering; phosh only
+#   signals ready after rendering its first frame.
+
+set -euo pipefail
+
+export WLR_BACKENDS=hwcomposer,libinput
+export WLR_DRM_NO_ATOMIC=1
+export WLR_DRM_DEVICES=/dev/dri/card0
+export WLR_RENDER_DRM_DEVICE=/dev/dri/card0
+export WLR_HWC_SKIP_VERSION_CHECK=1
+export GBM_BACKEND=hybris
+export GBM_BACKENDS_PATH=/usr/lib/aarch64-linux-gnu/gbm
+export HYBRIS_EGLPLATFORM=hwcomposer
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Phosh:GNOME
+unset EGL_PLATFORM
+unset __EGL_VENDOR_LIBRARY_FILENAMES
+
+MALI_PRELOAD="/usr/lib/aarch64-linux-gnu/libseat_shim.so"
+MALI_PRELOAD="${MALI_PRELOAD}:/usr/lib/aarch64-linux-gnu/drm_shim.so"
+MALI_PRELOAD="${MALI_PRELOAD}:/usr/local/lib/wlegl_server.so"
+MALI_PRELOAD="${MALI_PRELOAD}:/usr/local/lib/vulkan_x11_stub.so"
+export LD_PRELOAD="${MALI_PRELOAD}${LD_PRELOAD:+:$LD_PRELOAD}"
+
+PHOC_INI=/etc/phrog/phoc.ini
+[ -f "$PHOC_INI" ] || PHOC_INI=/etc/phosh/phoc.ini
+
+/usr/bin/phoc -C "${PHOC_INI}" >/tmp/phoc-hwc.log 2>&1 &
+PHOC_PID=$!
+
+WAYLAND_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wayland-0"
+for i in $(seq 1 30); do [ -S "$WAYLAND_SOCK" ] && break; sleep 0.2; done
+
+if [ ! -S "$WAYLAND_SOCK" ]; then
+    echo "phoc did not create $WAYLAND_SOCK in time" >&2
+    kill "$PHOC_PID" 2>/dev/null; exit 1
+fi
+
+export WAYLAND_DISPLAY=wayland-0
+gnome-session --session=phosh >/tmp/gnome-session-hwc.log 2>&1
+
+kill "$PHOC_PID" 2>/dev/null
+wait "$PHOC_PID" 2>/dev/null

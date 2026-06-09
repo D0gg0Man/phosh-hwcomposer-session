@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    getent passwd | while IFS=: read -r name _ uid _ _ home _; do
+        [ "$uid" -ge 1000 ] || continue
+        [ -d "$home" ] || continue
+        DROPIN_DIR="$home/.config/systemd/user/mobi.phosh.Shell.service.d"
+        rm -f "$DROPIN_DIR/drmadapter.conf"
+        rmdir --ignore-fail-on-non-empty "$DROPIN_DIR" 2>/dev/null || true
+    done
+fi
+#DEBHELPER#

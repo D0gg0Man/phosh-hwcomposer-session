@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	install -d $(CURDIR)/debian/phosh-hwcomposer-session/usr/libexec
+	install -m 755 scripts/phrog-greetd-session-wrapper-drmadapter \
+	    $(CURDIR)/debian/phosh-hwcomposer-session/usr/libexec/
+
+	install -d $(CURDIR)/debian/phosh-hwcomposer-session/usr/share/wayland-sessions
+	install -m 644 session/phosh-drmadapter.desktop \
+	    $(CURDIR)/debian/phosh-hwcomposer-session/usr/share/wayland-sessions/
+
+	install -d $(CURDIR)/debian/phosh-hwcomposer-session/usr/share/phosh-hwcomposer-session
+	install -m 644 systemd/drmadapter.conf \
+	    $(CURDIR)/debian/phosh-hwcomposer-session/usr/share/phosh-hwcomposer-session/
+
+override_dh_auto_test:

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+DROPIN_SRC="/usr/share/phosh-hwcomposer-session/drmadapter.conf"
+DROPIN_DIR_TMPL="%h/.config/systemd/user/mobi.phosh.Shell.service.d"
+getent passwd | while IFS=: read -r name _ uid _ _ home _; do
+    [ "$uid" -ge 1000 ] || continue
+    [ -d "$home" ] || continue
+    DROPIN_DIR=$(echo "$DROPIN_DIR_TMPL" | sed "s|%h|$home|")
+    install -d -o "$name" -m 700 "$DROPIN_DIR"
+    install -o "$name" -m 644 "$DROPIN_SRC" "$DROPIN_DIR/drmadapter.conf"
+    uid_val="$uid"
+    XDG_RUNTIME_DIR="/run/user/$uid_val" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid_val/bus" \
+    systemctl --user --machine="$name@.host" daemon-reload >/dev/null 2>&1 || true
+done
+#DEBHELPER#
